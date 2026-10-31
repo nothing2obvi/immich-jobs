@@ -24,7 +24,11 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
-      - run: docker compose --env-file .env.example config --no-env-resolution --quiet
+      - name: Validate Compose with example configuration
+        run: |
+          cp .env.example .env
+          cp config.example.yml config.yml
+          docker compose config --quiet
       - run: docker build -t immich-people-share:test .
       - run: docker run --rm --entrypoint python -v "$PWD/tests:/tests:ro" immich-people-share:test -m unittest discover -s /tests -v
 
