@@ -1,0 +1,14 @@
+services:
+  immich-people-share:
+    image: ghcr.io/nothing2obvi/immich-people-share:latest
+    container_name: immich-people-share
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./config.yml:/app/config.yml:ro
+      - people-share-data:/app/data
+    stop_grace_period: 40s
+
+volumes:
+  people-share-data:
