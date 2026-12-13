@@ -1,0 +1,46 @@
+name: immich-jobs
+services:
+  immich-album-relay:
+    image: ghcr.io/nothing2obvi/immich-album-relay:latest
+    container_name: immich-album-relay
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 2m
+    read_only: true
+    env_file: ./immich-album-relay/.env
+    volumes:
+      - ./immich-album-relay/config.yml:/config/config.yml:ro
+      - ./immich-album-relay/data:/data
+    tmpfs: [/tmp]
+  immich-people-share:
+    image: ghcr.io/nothing2obvi/immich-people-share:latest
+    container_name: immich-people-share
+    restart: unless-stopped
+    stop_grace_period: 40s
+    env_file: ./immich-people-share/.env
+    volumes:
+      - ./immich-people-share/config.yml:/app/config.yml:ro
+      - ./immich-people-share/data:/app/data
+  immich-tagger:
+    image: ghcr.io/nothing2obvi/immich-tagger:latest
+    container_name: immich-tagger
+    restart: unless-stopped
+    stop_grace_period: 10m
+    read_only: true
+    env_file: ./immich-tagger/.env
+    volumes:
+      - ./immich-tagger/config.yaml:/app/config.yaml:ro
+      - ./immich-tagger/data:/app/data
+    tmpfs: [/tmp]
+  immich-unarchiver:
+    image: ghcr.io/nothing2obvi/immich-unarchiver:latest
+    container_name: immich-unarchiver
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 45s
+    read_only: true
+    env_file: ./immich-unarchiver/.env
+    volumes:
+      - ./immich-unarchiver/config:/config:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777

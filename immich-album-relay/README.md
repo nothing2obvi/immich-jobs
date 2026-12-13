@@ -1,3 +1,11 @@
+> **Vibecoded project**
+>
+> This project was developed primarily through AI-assisted coding (vibecoding) for a personal self-hosted environment.
+>
+> **Running Immich:** v3.4.2 on December 13, 2026. See the application notes below for versions actually tested. The current server version alone does not establish compatibility for every application.
+>
+> It works in its own environment, but has not been extensively tested across other configurations or Immich versions. Use at your own discretion.
+
 # immich-album-relay
 
 **Disclaimer:** This project is vibecoded with ChatGPT Codex. I have tested it on
@@ -27,7 +35,8 @@ and `album.read`**. Keep keys in `.env`; reference them from `config.yml`.
 ## Docker Compose
 
 ```sh
-git clone https://github.com/nothing2obvi/immich-album-relay.git
+git clone https://github.com/nothing2obvi/immich-jobs.git
+cd immich-jobs/immich-album-relay
 cd immich-album-relay
 cp .env.example .env
 cp config.example.yml config.yml

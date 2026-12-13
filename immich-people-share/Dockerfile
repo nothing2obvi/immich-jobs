@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 LABEL org.opencontainers.image.title="immich-people-share" \
       org.opencontainers.image.version="0.1" \
-      org.opencontainers.image.source="https://github.com/nothing2obvi/immich-people-share"
+      org.opencontainers.image.source="https://github.com/nothing2obvi/immich-jobs"
 
 COPY app ./app
 USER 10001:10001

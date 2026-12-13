@@ -1,3 +1,11 @@
+> **Vibecoded project**
+>
+> This project was developed primarily through AI-assisted coding (vibecoding) for a personal self-hosted environment.
+>
+> **Running Immich:** v3.4.2 on December 13, 2026. See the application notes below for versions actually tested. The current server version alone does not establish compatibility for every application.
+>
+> It works in its own environment, but has not been extensively tested across other configurations or Immich versions. Use at your own discretion.
+
 # immich-unarchiver
 
 A small standalone service that restores your own archived Immich assets tagged exactly `unarchived` to the main timeline. Python's standard library handles HTTP and scheduling; PyYAML is the only runtime dependency. There is no database, dashboard, inbound port, or dependency on other Immich automation services.
@@ -64,7 +72,7 @@ defaults:
 
 users:
   - name: bob
-    api_key_env: IMMICH_BOB_API_KEY
+    api_key_env: IMMICH_USER_A_API_KEY
   - name: Another user
     api_key_env: IMMICH_OTHER_API_KEY
 

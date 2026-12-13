@@ -1,3 +1,11 @@
+> **Vibecoded project**
+>
+> This project was developed primarily through AI-assisted coding (vibecoding) for a personal self-hosted environment.
+>
+> **Running Immich:** v3.4.2 on December 13, 2026. See the application notes below for versions actually tested. The current server version alone does not establish compatibility for every application.
+>
+> It works in its own environment, but has not been extensively tested across other configurations or Immich versions. Use at your own discretion.
+
 # immich-people-share
 
 A lightweight Docker utility for automatically sharing Immich people clusters between users.
@@ -28,7 +36,8 @@ Share each source user's people with selected recipients. Polling detects new pe
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/nothing2obvi/immich-people-share.git
+   git clone https://github.com/nothing2obvi/immich-jobs.git
+cd immich-jobs/immich-people-share
    cd immich-people-share
    ```
 

@@ -1,3 +1,11 @@
+> **Vibecoded project**
+>
+> This project was developed primarily through AI-assisted coding (vibecoding) for a personal self-hosted environment.
+>
+> **Running Immich:** v3.4.2 on December 13, 2026. See the application notes below for versions actually tested. The current server version alone does not establish compatibility for every application.
+>
+> It works in its own environment, but has not been extensively tested across other configurations or Immich versions. Use at your own discretion.
+
 # immich-tagger
 
 A small, standalone rule engine that periodically maintains dynamic tag collections in Immich. No web interface, database, media downloads, or companion services. Browse the results in Immich’s native Tags view.
