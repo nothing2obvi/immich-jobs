@@ -1,0 +1,5 @@
+**
+!app/
+app/**
+!app/*.py
+!requirements.txt
