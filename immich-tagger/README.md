@@ -29,7 +29,7 @@ Only owned, online assets with `archive` or `timeline` visibility and explicit n
 
 ## Install with Docker Compose
 
-Clone or download this project, then from its directory:
+For production, use `ghcr.io/nothing2obvi/immich-tagger:latest` in the root [Compose example](../docker-compose.example.yml), with private `.env`, `config.yaml`, and persistent `data/` in the deployment directory. Pull and recreate only `immich-tagger` after a new image is published. The local source Compose file supports development builds. Clone the monorepo and, from `immich-tagger/`, run:
 
 ```sh
 cp config.example.yaml config.yaml
@@ -246,7 +246,7 @@ For a native checkout, use `immich-tagger --config /path/config.yaml --data /pat
 
 `data/state.json` stores only versioned rule fingerprints and successful full timestamps. Updates use fsync and atomic replacement; `data/cycle.lock` coordinates processes. No redundant library database or progress ledger is stored. Immich’s completion tags preserve review progress through rebuilds and reinstalls. Losing `data/` costs another full reconciliation, not progress.
 
-Update the source and rebuild with `docker compose build --pull`, then `docker compose up -d --force-recreate`. For a deployment using only `image: immich-tagger:local`, build from the source checkout with `docker build -t immich-tagger:local /path/to/immich-tagger`, then recreate from the deployment directory. No registry push is required.
+Update the source in this monorepo and push to `main`. Its own workflow publishes `ghcr.io/nothing2obvi/immich-tagger:latest` and `sha-<commit>`. In production, run `docker compose pull immich-tagger` then `docker compose up -d --no-deps immich-tagger`.
 
 - **401/403:** verify the API key, permissions, server URL, and access policy. `check` does not exercise write endpoints.
 - **Unsupported version/search shape:** use a supported Immich version and inspect [API findings](docs/api-compatibility.md). Unsupported responses fail safely.

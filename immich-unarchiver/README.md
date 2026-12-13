@@ -28,13 +28,12 @@ Immich's current bulk update API has no conditional update or compare-and-swap o
 
 Requires Docker Engine/Desktop and Docker Compose v2, plus network access from the container to your Immich server. The Dockerfile builds natively for **linux/arm64** and **linux/amd64**. No platform override is needed on either architecture.
 
-From this project directory, use the interactive setup to enter your server URL and API key without echoing the key:
+Use `ghcr.io/nothing2obvi/immich-unarchiver:latest` in the root [Compose example](../docker-compose.example.yml). Keep `.env` and `config/config.yaml` in the production directory. To configure them interactively without echoing the API key, run `python3 scripts/configure.py` from this source directory and copy the resulting private files to production. Then run from the production directory:
 
 ```sh
-python3 scripts/configure.py
-docker compose build
+docker compose pull immich-unarchiver
 docker compose run --rm --no-deps immich-unarchiver --once --dry-run
-docker compose up -d
+docker compose up -d --no-deps immich-unarchiver
 docker compose logs -f --tail=100 immich-unarchiver
 ```
 

@@ -37,7 +37,6 @@ and `album.read`**. Keep keys in `.env`; reference them from `config.yml`.
 ```sh
 git clone https://github.com/nothing2obvi/immich-jobs.git
 cd immich-jobs/immich-album-relay
-cd immich-album-relay
 cp .env.example .env
 cp config.example.yml config.yml
 chmod 600 .env

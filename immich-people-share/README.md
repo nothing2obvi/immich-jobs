@@ -38,7 +38,6 @@ Share each source user's people with selected recipients. Polling detects new pe
    ```bash
    git clone https://github.com/nothing2obvi/immich-jobs.git
 cd immich-jobs/immich-people-share
-   cd immich-people-share
    ```
 
 2. Copy the environment example:
@@ -243,4 +242,4 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions tests the code and Docker image on AMD64 and ARM64. Pushing a version tag such as `v0.1` publishes a multi-architecture image to `ghcr.io/nothing2obvi/immich-people-share` with `0.1` and `latest` tags after tests pass.
+The monorepo workflow tests this application and publishes AMD64 and ARM64 images after changes to its source on `main`, or on manual dispatch. It publishes `latest` and an immutable `sha-<commit>` tag.
