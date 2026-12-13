@@ -6,7 +6,7 @@ These release notes are retained for historical context. New monorepo images use
 
 ### v0.1.1
 
-[Original release](https://github.com/nothing2obvi/immich-album-relay/releases/tag/v0.1.1)
+[Historical release URL; may no longer resolve after retirement](https://github.com/nothing2obvi/immich-album-relay/releases/tag/v0.1.1)
 
 Polling continues for healthy source albums when another album is missing or inaccessible. The relay retries failed albums independently and logs the source user, album, and failed Immich endpoint for HTTP errors. Scheduled and manual syncs still process every configured source.
 
@@ -15,7 +15,7 @@ Docker: `ghcr.io/nothing2obvi/immich-album-relay:v0.1.1` for Linux AMD64 and ARM
 
 ### v0.1
 
-[Original release](https://github.com/nothing2obvi/immich-album-relay/releases/tag/v0.1)
+[Historical release URL; may no longer resolve after retirement](https://github.com/nothing2obvi/immich-album-relay/releases/tag/v0.1)
 
 **Disclaimer:** This project is vibecoded with ChatGPT Codex. Tested on Immich v3.3.0; dry-run mode is included and enabled in the example configuration.
 
@@ -34,7 +34,7 @@ See the [README](https://github.com/nothing2obvi/immich-album-relay#readme) for 
 
 ### v0.1
 
-[Original release](https://github.com/nothing2obvi/immich-people-share/releases/tag/v0.1)
+[Historical release URL; may no longer resolve after retirement](https://github.com/nothing2obvi/immich-people-share/releases/tag/v0.1)
 
 Initial release of immich-people-share.
 

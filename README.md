@@ -19,7 +19,7 @@ Four independently built Immich automations in one source repository. Each image
 
 See [docker-compose.example.yml](docker-compose.example.yml) for a four service deployment. The production Compose project is named `immich-jobs-stack`. Copy it to a separate production directory. Supply each service's `.env` and config files there using the sanitized examples under its source folder. Keep credentials and persistent state outside this repository.
 
-**Compatibility:** The running server was v3.4.2 on December 13, 2026. Album relay documents testing on v3.3.0; tagger and unarchiver document v3.4.2 verification. People share documents a 3.3.0 minimum API requirement, but that is not a verified test matrix. Read each application's README for permissions, scheduling, state, and modifying operations. Test with dry run before enabling writes.
+**Compatibility:** The running server was v3.4.2 on December 13, 2026. All four applications completed startup or scheduled activity against that server during migration; this verifies the observed deployment only. Album relay also documents earlier testing on v3.3.0. Other accepted versions are not a verified test matrix. Read each application's README for permissions, scheduling, state, and modifying operations. Test with dry run before enabling writes.
 
 ## Development and deployment
 
