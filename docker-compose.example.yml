@@ -1,4 +1,4 @@
-name: immich-jobs
+name: immich-jobs-stack
 services:
   immich-album-relay:
     image: ghcr.io/nothing2obvi/immich-album-relay:latest
