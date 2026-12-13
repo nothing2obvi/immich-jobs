@@ -1,0 +1,112 @@
+# Copy to config.yml. UUIDs below are fictional: replace with your real IDs.
+# Secrets expand inside YAML string values; missing environment variables fail startup.
+immich_url: ${IMMICH_URL}
+# Set TZ in .env for scheduling and log timestamps (UTC if unset).
+# Optional per-job timezone overrides are documented in docs/CONFIGURATION.md.
+state_dir: /data
+# Safe preview of all executions, including scheduled ones. Turn off after reviewing a dry-run.
+dry_run: true
+# Execute enabled jobs once whenever serve starts (including container restarts).
+run_on_startup: true
+
+users:
+  alex:
+    id: 11111111-1111-4111-8111-111111111111
+    name: Alex
+    api_key: ${IMMICH_ALEX_API_KEY}
+  sam:
+    id: 22222222-2222-4222-8222-222222222222
+    name: Sam
+    api_key: ${IMMICH_SAM_API_KEY}
+
+destinations:
+  family:
+    id: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+    name: Family Photos
+    # Optional read/validation credential; writes ALWAYS use each source user's key.
+    user: alex
+  holidays:
+    id: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+    name: Holidays
+    # Destinations may belong to different users; this entry uses Sam's key.
+    user: sam
+
+cron:
+  enabled: true                 # Master switch; false disables cron for all jobs.
+  expression: '0 * * * *'       # Every hour, at minute 0.
+polling:
+  enabled: true                 # Independent of cron; no webhook endpoint is exposed.
+  interval_seconds: 60
+  debounce_seconds: 10          # Wait for membership to settle; checked on each poll.
+  reconcile_seconds: 3600       # Repair destination changes even if sources are unchanged.
+
+http:
+  timeout_seconds: 30
+  retries: 3                   # Additional attempts after initial request.
+  backoff_seconds: 1
+  max_retry_delay_seconds: 60
+  batch_size: 200
+  page_size: 500
+
+logging:
+  level: INFO                  # DEBUG, INFO, WARNING, ERROR
+  # file: /data/logs/relay.log  # Optional rotating file, in addition to stdout.
+  max_bytes: 10485760
+  backup_count: 3
+
+ntfy:
+  enabled: false              # Set true and fill in server_url and topic to send notifications.
+  server_url: https://ntfy.sh
+  topic: ''
+  # Credentials in .env are not picked up automatically. Uncomment one method:
+  # token: ${NTFY_TOKEN}       # Set NTFY_TOKEN in .env to a token with publish access.
+  # Or set both NTFY_USERNAME and NTFY_PASSWORD in .env and uncomment both lines:
+  # username: ${NTFY_USERNAME}
+  # password: ${NTFY_PASSWORD}
+  # A nonempty token takes precedence. Leave these commented for anonymous publishing.
+  priority: 3
+  triggers: [startup, cron, polling, manual]
+  on_success: true
+  on_failure: true
+  on_no_changes: false
+
+jobs:
+  - id: family-photos
+    name: Family Photos
+    enabled: true
+    # run_on_startup: false     # Optional opt-out for this job only.
+    destinations: [family, holidays]
+    sources:
+      - user: alex
+        albums:
+          - id: cccccccc-cccc-4ccc-8ccc-cccccccccccc
+            name: Alex's Family Uploads
+          - id: dddddddd-dddd-4ddd-8ddd-dddddddddddd
+            name: Alex's Trips
+      - user: sam
+        albums:
+          - id: eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee
+            name: Sam's Family Uploads
+    # Optional per-job overrides (master switches above still apply).
+    cron:
+      enabled: true
+      # expression: '*/15 * * * *'  # Optional override; otherwise inherits hourly default.
+    polling:
+      enabled: true
+      interval_seconds: 120
+    ntfy:
+      on_no_changes: false
+
+  - id: weekend-holidays
+    name: Weekend Holiday Collection
+    enabled: false
+    destinations: [holidays]
+    sources:
+      - user: sam
+        albums:
+          - id: eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee
+            name: Sam's Family Uploads
+    cron:
+      expression: '0 9 * * 6'
+    polling:
+      enabled: false
