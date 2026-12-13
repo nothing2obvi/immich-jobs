@@ -1,0 +1,54 @@
+{
+  "library_size": 200481,
+  "test_count": 48,
+  "transport": "in-memory; no live mutations",
+  "measurements": [
+    {
+      "phase": "initial full",
+      "requests": 4213,
+      "seconds": 11.582
+    },
+    {
+      "remaining": 200481,
+      "evaluated": 1000,
+      "requests": 4,
+      "seconds": 0.13
+    },
+    {
+      "remaining": 100000,
+      "evaluated": 1000,
+      "requests": 4,
+      "seconds": 0.111
+    },
+    {
+      "remaining": 10000,
+      "evaluated": 1000,
+      "requests": 4,
+      "seconds": 0.096
+    },
+    {
+      "remaining": 1000,
+      "evaluated": 1000,
+      "requests": 4,
+      "seconds": 0.087
+    },
+    {
+      "remaining": 500,
+      "evaluated": 500,
+      "requests": 4,
+      "seconds": 0.088
+    },
+    {
+      "remaining": 50,
+      "evaluated": 50,
+      "requests": 4,
+      "seconds": 0.084
+    },
+    {
+      "remaining": 0,
+      "evaluated": 0,
+      "requests": 4,
+      "seconds": 0.079
+    }
+  ]
+}

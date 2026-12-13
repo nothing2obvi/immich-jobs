@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "immich-tagger"
+version = "0.1.0"
+description = "Periodic rule-based Immich tag synchronization"
+requires-python = ">=3.12"
+dependencies = ["PyYAML==6.0.3"]
+license = "MIT"
+readme = "README.md"
+
+[project.scripts]
+immich-tagger = "immich_tagger.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

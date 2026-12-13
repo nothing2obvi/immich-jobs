@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+config.yaml
+compose.override.yaml
+data
+.venv
+**/__pycache__
+**/*.egg-info
+tests
+docs
+build
+dist
+.DS_Store

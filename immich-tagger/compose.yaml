@@ -1,0 +1,18 @@
+services:
+  immich-tagger:
+    build: .
+    image: immich-tagger:local
+    container_name: immich-tagger
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data
+    stop_grace_period: 10m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp

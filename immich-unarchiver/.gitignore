@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+config/config.yaml
+.venv/
+__pycache__/
+*.py[cod]
+.coverage
+.DS_Store
