@@ -1,6 +1,6 @@
 # Releases from standalone repositories
 
-These release notes are retained for historical context. New monorepo images use `sha-<commit>` tags. The former repositories remain available until the migration is verified and deletion is approved.
+These release notes are retained for historical context. New monorepo images use `sha-<commit>` tags. The two former GitHub repositories were retired after migration; their release notes and namespaced Git tags are preserved here.
 
 ## immich-album-relay
 
