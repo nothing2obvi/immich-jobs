@@ -1,0 +1,17 @@
+{
+  "version": "0.2.1",
+  "changed": [
+    "immich-tagger",
+    "immich-unarchiver"
+  ],
+  "images": {
+    "immich-album-relay": "0.2.0",
+    "immich-people-share": "0.2.0",
+    "immich-tagger": "0.2.1",
+    "immich-unarchiver": "0.2.1",
+    "immich-folder-album-creator": "0.2.0",
+    "immich-offline-remover": "0.2.0"
+  },
+  "immich": "4.0.0",
+  "notes": "Allow Immich 4 structured search after contract checks. Preserve existing rule and unarchive policies."
+}

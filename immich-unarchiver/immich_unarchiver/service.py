@@ -86,8 +86,9 @@ class Runner:
         version = client.request("GET", "/server/version")
         if (not isinstance(version, dict) or type(version.get("major")) is not int
                 or type(version.get("minor")) is not int
-                or version["major"] != 3 or version["minor"] < 2):
-            raise ApiError("Unsupported Immich version: requires 3.2.x through 3.x")
+                or not ((version["major"] == 3 and version["minor"] >= 2)
+                        or version["major"] == 4)):
+            raise ApiError("Unsupported Immich version: requires 3.2.x through 4.x")
         LOG.info("user=%s API_compatible server_version=%d.%d.%s", client.user.name,
                  version["major"], version["minor"], version.get("patch", "?"))
         me = client.request("GET", "/users/me")

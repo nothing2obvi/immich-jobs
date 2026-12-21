@@ -81,8 +81,11 @@ class Client:
     def connect(self, dry_run=False):
         self.read_only = dry_run
         version = self.request('GET', '/server/version')
-        if not isinstance(version, dict) or version.get('major') != 3 or version.get('minor', 0) < 2:
-            raise ApiError('Unsupported Immich version: requires 3.2.x–3.x structured search; verified against 3.4.2')
+        if (not isinstance(version, dict) or type(version.get('major')) is not int
+                or type(version.get('minor')) is not int
+                or not ((version['major'] == 3 and version['minor'] >= 2)
+                        or version['major'] == 4)):
+            raise ApiError('Unsupported Immich version: requires 3.2.x–4.x structured search')
         key = self.request('GET', '/api-keys/me')
         if not isinstance(key, dict) or not isinstance(key.get('permissions'), list):
             raise ApiError('Cannot verify API key permissions')

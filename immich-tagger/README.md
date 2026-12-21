@@ -23,7 +23,7 @@ Use it to maintain review queues, photography collections, or other rule-based a
 
 ## Requirements and supported versions
 
-Docker Engine with Compose v2 and an Immich API key. Native development requires Python 3.12 or newer. Immich **3.4.2** is the verified API target. The client accepts 3.2.x–3.x and probes the structured-search/cursor contract at startup; other accepted releases are compatibility candidates, not tested guarantees. Immich 2.x, 3.0–3.1 and 4.x are rejected. See [API findings](docs/api-compatibility.md).
+Docker Engine with Compose v2 and an Immich API key. Native development requires Python 3.12 or newer. Immich **3.4.2** was verified previously; 4.0.0 read-only API probes passed. The client accepts 3.2.x–4.x and probes the structured-search/cursor contract at startup; other accepted releases are compatibility candidates, not tested guarantees. Immich 2.x, 3.0–3.1 and 5.x are rejected. See [API findings](docs/api-compatibility.md).
 
 Only owned, online assets with `archive` or `timeline` visibility and explicit non-trashed status are eligible. Partner, hidden, locked, trashed, offline and other-owner assets are excluded from both additions and removals. A previously managed asset that becomes unsafe keeps its destination tag until it becomes eligible for safe modification again.
 

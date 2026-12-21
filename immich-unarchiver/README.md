@@ -102,7 +102,7 @@ Verified on **December 12, 2026** against the latest official stable release, **
 - [Search service and cursor implementation](https://github.com/immich-app/immich/blob/v3.4.2/server/src/services/search.service.ts)
 - [Batch update implementation](https://github.com/immich-app/immich/blob/v3.4.2/server/src/services/asset.service.ts)
 
-Supported contract: **Immich 3.2.x through 3.x**. v3.4.2 is the tested release; other 3.x minor versions are not independently certified. The service checks the server version before processing each user and refuses older servers and future major versions. It uses the v3.2 structured `filter` and `cursor` search request with `assets.nextCursor`, and the PATCH method introduced in v3.0. It does not use deprecated flat `tagIds`/`page` search properties, `isArchived` writes, or legacy PUT updates. Future incompatible response shapes fail closed.
+Supported contract: **Immich 3.2.x through 4.x**. v3.4.2 was tested previously; v4.0.0 API schema compatibility is under validation. The service checks the server version before processing each user and refuses older servers and future major versions. It uses the v3.2 structured `filter` and `cursor` search request with `assets.nextCursor`, and the PATCH method introduced in v3.0. It does not use deprecated flat `tagIds`/`page` search properties, `isArchived` writes, or legacy PUT updates. Future incompatible response shapes fail closed.
 
 | Operation | Endpoint | Required API key permission |
 | --- | --- | --- |

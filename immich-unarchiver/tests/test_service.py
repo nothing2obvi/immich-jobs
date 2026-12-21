@@ -199,8 +199,14 @@ class RunnerTests(unittest.TestCase):
         stats = self.run_client(client)
         self.assertEqual((stats.failures, stats.unarchived), (1, 1))
 
+    def test_immich_four_contract(self):
+        client = FakeClient([asset(1)])
+        client.version = {"major": 4, "minor": 0, "patch": 0}
+        stats = self.run_client(client)
+        self.assertEqual(stats.unarchived, 1)
+
     def test_unsupported_version_fails_before_mutations(self):
-        for major, minor in [(2, 5), (3, 1), (4, 0)]:
+        for major, minor in [(2, 5), (3, 1), (5, 0)]:
             client = FakeClient([asset(1)])
             client.version = {"major": major, "minor": minor}
             with self.assertRaises(ApiError):

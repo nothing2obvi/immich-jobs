@@ -100,7 +100,7 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(client.opener.calls[0].full_url.endswith('/tags/queue/assets'))
 
     def test_version_and_minimum_permissions(self):
-        versions = [{'major': 2, 'minor': 9}, {'major': 4, 'minor': 0}, {'major': 3, 'minor': 1}]
+        versions = [{'major': 2, 'minor': 9}, {'major': 5, 'minor': 0}, {'major': 3, 'minor': 1}]
         for v in versions:
             with self.assertRaises(ApiError):
                 self.client([v]).connect()
@@ -112,6 +112,11 @@ class ApiTests(unittest.TestCase):
                               {'id': 'owner'}, page([])])
         client.connect(dry_run=True)
         self.assertEqual(client.owner, 'owner')
+        client4 = self.client([{'major': 4, 'minor': 0, 'patch': 0},
+                               {'permissions': ['asset.read', 'tag.read', 'user.read']},
+                               {'id': 'owner'}, page([])])
+        self.assertEqual(client4.connect(dry_run=True)['major'], 4)
+
         self.assertTrue(all(r.method == 'GET' or r.full_url.endswith('/search/metadata') for r in client.opener.calls))
 
     def test_redirects_and_empty_key(self):
