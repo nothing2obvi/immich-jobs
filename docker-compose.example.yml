@@ -51,7 +51,7 @@ services:
     env_file: ./immich-folder-album-creator/.env
   # Offline remover is opt-in: review storage and database access first.
   immich-offline-remover:
-    image: ghcr.io/nothing2obvi/immich-offline-remover:0.2.0
+    image: ghcr.io/nothing2obvi/immich-offline-remover:0.2.2
     container_name: immich-offline-remover
     profiles: [offline-remover]
     restart: unless-stopped

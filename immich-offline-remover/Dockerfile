@@ -9,4 +9,4 @@ RUN /uvbin/uv sync --frozen --no-dev
 
 COPY src/*.py ./
 
-CMD ["/uvbin/uv", "run", "--no-sync", "python", "main.py"]
+ENTRYPOINT ["/app/.venv/bin/python", "/app/main.py"]

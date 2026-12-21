@@ -1,159 +1,195 @@
+"""Offline asset reconciliation. Legacy unscoped mode requires explicit opt in."""
+import math
 import os
 import signal
 import sys
+from uuid import UUID
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
+from loguru import logger
 import psycopg
 import requests
-from loguru import logger
 
 logger.remove()
-logger.add(
-    sys.stdout,
-    format="<green>{time:YYYYMMDD-HHmmss}</green> | <level>{message}</level>",
-    colorize=True
-)
+logger.add(sys.stdout, format="{time:YYYYMMDD-HHmmss} | {level} | {message}")
+UPLOAD_ROOT = "/usr/src/app/upload"
+STARTUP_SKIP = "/state/skip-startup-once"
 
 
-def get_assets():
-    host = os.getenv("DB_HOSTNAME", "immich_postgres")
-    port = os.getenv("DB_PORT", "5432")
-    db = os.getenv("DB_DATABASE_NAME", "immich")
-    user = os.getenv("DB_USERNAME", "postgres")
-    pw = os.getenv("DB_PASSWORD", "postgres")
-    
-    conn_str = f"host={host} port={port} dbname={db} user={user} password={pw}"
-    
-    path_patterns = os.getenv("IMMICH_UPLOAD_PATH", "/usr/src/app/upload/library/%")
-    patterns = [p.strip() for p in path_patterns.split(',')]
-    
-    owner_id = os.environ["IMMICH_USER_ID"]
+class SafetyError(RuntimeError):
+    pass
 
-    query = """
-SELECT id, "originalPath"
-FROM asset
-WHERE "originalPath" LIKE %s
-  AND "deletedAt" IS NULL
-  AND "ownerId" = %s
-"""
-    
-    all_assets = []
-    try:
-        with psycopg.connect(conn_str) as conn:
-            with conn.cursor() as cur:
-                for pattern in patterns:
-                    cur.execute(query, (pattern, owner_id))
-                    all_assets.extend(cur.fetchall())
-        return all_assets
-    except psycopg.OperationalError as e:
-        logger.error(f"DB Error: {e}")
-        logger.error(
-            f"Failed to connect to database at host='{host}', port='{port}', "
-            f"dbname='{db}', user='{user}'. "
-            f"Make sure DB_HOSTNAME is set to the correct hostname of the PostgreSQL "
-            f"container (e.g. the Docker service name). "
-            f"The default value 'localhost' does not work in Docker, as it refers to "
-            f"the container itself, not the database container."
-        )
-        return []
-    except Exception as e:
-        logger.error(f"DB Error: {e}")
-        return []
 
-def delete_assets(asset_ids):
-    api_url = os.getenv("IMMICH_URL")
-    api_key = os.getenv("IMMICH_API_KEY") 
-    
-    headers = {
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-        "x-api-key": api_key 
-    }
-    
-    payload = {"ids": asset_ids}
-    
-    response = requests.delete(f"{api_url}/api/assets", json=payload, headers=headers)
-    
-    if response.status_code in [200, 201, 204]:
-        logger.info(f"Success: {len(asset_ids)} assets trashed.")
+def scope():
+    mode = os.getenv("OFFLINE_SCOPE", "owner")
+    owner = os.getenv("IMMICH_USER_ID", "")
+    if mode == "owner":
+        try:
+            if str(UUID(owner)) != owner.lower():
+                raise ValueError
+        except ValueError:
+            raise SafetyError("A valid IMMICH_USER_ID is required for owner scope") from None
+    elif mode == "legacy-unscoped":
+        if owner:
+            raise SafetyError("Legacy unscoped mode cannot specify an owner")
     else:
-        logger.error(f"API Error ({response.status_code}): {response.text}")
+        raise SafetyError("Unknown OFFLINE_SCOPE")
+    return mode, owner
 
-def storage_ready(assets):
-    # The marker must be provisioned on the verified upload filesystem.
-    # A bind mount alone can point at an empty directory after a disk fails.
-    root = os.path.realpath("/usr/src/app/upload")
-    marker = os.path.join(root, ".immich-offline-remover-storage-ok")
+
+def storage_ready(assets=()):
+    root = os.path.realpath(UPLOAD_ROOT)
     try:
         with open("/proc/self/mountinfo", encoding="utf-8") as mounts:
             mounted = any(line.split()[4] == root for line in mounts)
-    except (OSError, IndexError):
-        mounted = False
-    if not mounted or not os.path.isfile(marker):
-        logger.error("Storage mount or verification marker unavailable; aborting scan.")
+        if not mounted or not os.path.isfile(os.path.join(root, ".immich-offline-remover-storage-ok")):
+            return False
+        return all(os.path.commonpath([root, os.path.realpath(path)]) == root
+                   for _, path in assets)
+    except (OSError, ValueError, IndexError):
         return False
-    if any(os.path.commonpath([root, os.path.realpath(path)]) != root
-           for _, path in assets):
-        logger.error("Asset path outside verified storage; aborting scan.")
-        return False
-    return True
+
+
+def api_request(method, path, body=None):
+    url = os.getenv("IMMICH_URL", "").rstrip("/")
+    key = os.getenv("IMMICH_API_KEY", "")
+    if not url.startswith(("http://", "https://")) or not key:
+        raise SafetyError("Immich URL and API key are required")
+    try:
+        response = requests.request(method, url + "/api" + path, json=body,
+                                    headers={"x-api-key": key}, timeout=30,
+                                    allow_redirects=False)
+        if response.status_code not in (200, 201, 204):
+            raise SafetyError(f"Immich returned HTTP {response.status_code}")
+        return response.json() if response.content else None
+    except (requests.RequestException, ValueError):
+        raise SafetyError("Immich request failed or returned invalid data") from None
+
+
+def check_target():
+    mode, owner = scope()
+    version = api_request("GET", "/server/version")
+    if not isinstance(version, dict) or version.get("major") not in (3, 4):
+        raise SafetyError("Unsupported Immich version")
+    me = api_request("GET", "/users/me")
+    if not isinstance(me, dict) or not me.get("id"):
+        raise SafetyError("Cannot identify API owner")
+    if mode == "owner" and me["id"] != owner:
+        raise SafetyError("API owner does not match configured owner")
+    key = api_request("GET", "/api-keys/me")
+    permissions = key.get("permissions") if isinstance(key, dict) else None
+    if not isinstance(permissions, list) or not ({"all", "asset.delete"} & set(permissions)):
+        raise SafetyError("API key lacks asset.delete permission")
+    if not storage_ready():
+        raise SafetyError("Verified upload mount or marker unavailable")
+    return mode, owner
+
+
+def get_assets(mode, owner):
+    patterns = [p.strip() for p in os.getenv(
+        "IMMICH_UPLOAD_PATH", "/usr/src/app/upload/library/%").split(",")]
+    if not patterns or any(not p for p in patterns):
+        raise SafetyError("Invalid upload path pattern")
+    query = '''SELECT id, "originalPath" FROM asset
+               WHERE "originalPath" LIKE %s AND "deletedAt" IS NULL'''
+    if mode == "owner":
+        query += ' AND "ownerId" = %s'
+    assets = []
+    try:
+        with psycopg.connect(host=os.getenv("DB_HOSTNAME", "immich_postgres"),
+                             port=os.getenv("DB_PORT", "5432"),
+                             dbname=os.getenv("DB_DATABASE_NAME", "immich"),
+                             user=os.getenv("DB_USERNAME", "postgres"),
+                             password=os.getenv("DB_PASSWORD", "postgres"),
+                             connect_timeout=5, options="-c default_transaction_read_only=on") as conn:
+            with conn.cursor() as cur:
+                for pattern in patterns:
+                    cur.execute(query, (pattern, owner) if mode == "owner" else (pattern,))
+                    assets.extend(cur.fetchall())
+    except psycopg.Error:
+        raise SafetyError("Database query failed; scan aborted") from None
+    if any(not aid or not isinstance(path, str) for aid, path in assets):
+        raise SafetyError("Incomplete asset data")
+    if len({aid for aid, _ in assets}) != len(assets):
+        raise SafetyError("Overlapping asset patterns; scan aborted")
+    return assets
+
+
+def delete_assets(asset_ids):
+    # Omit force: Immich handles these as trash, according to its configuration.
+    api_request("DELETE", "/assets", {"ids": [str(aid) for aid in asset_ids]})
 
 
 def delete_offline_assets():
-    dry_run = os.getenv("DRY_RUN", "true").lower() == "true"
-    max_ratio = float(os.getenv("MAX_MISSING_RATIO", "0.1"))
-    
-    logger.info("Starting scheduled scan...")
-    assets = get_assets()
-    if not assets:
-        logger.warning("No assets found in database.")
-        return
-        
-    if not storage_ready(assets):
-        return
+    try:
+        dry = os.getenv("DRY_RUN", "true").lower()
+        if dry not in ("true", "false"):
+            raise SafetyError("DRY_RUN must be true or false")
+        ratio_limit = float(os.getenv("MAX_MISSING_RATIO", "0.1"))
+        if not math.isfinite(ratio_limit) or not 0 <= ratio_limit <= 1:
+            raise SafetyError("Invalid missing ratio")
+        mode, owner = check_target()
+        assets = get_assets(mode, owner)
+        if not assets:
+            logger.info("No matching assets")
+            return
+        if not storage_ready(assets):
+            raise SafetyError("Asset paths outside verified storage")
+        missing = [aid for aid, path in assets if not os.path.exists(path)]
+        ratio = len(missing) / len(assets)
+        logger.info("Missing {} / {} ({:.2%})", len(missing), len(assets), ratio)
+        if not missing or ratio > ratio_limit:
+            return
+        if dry == "true":
+            logger.info("Dry run: would trash {} assets", len(missing))
+            return
+        delete_assets(missing)
+        logger.info("Trashed {} assets", len(missing))
+    except (SafetyError, ValueError) as error:
+        logger.error("Scan aborted: {}", error)
 
-    missing = [(aid, p) for aid, p in assets if not os.path.exists(p)]
-    
-        
-    ratio = len(missing) / len(assets)
-    logger.info(f"Stats: {len(missing)} missing / {len(assets)} total (Ratio: {ratio:.2%})")
-    
-    if not missing:
-        logger.info("No missing assets found.")
-        return
 
-    if ratio > max_ratio:
-        logger.warning(f"ALERT: Ratio {ratio:.2%} too high. Aborting.")
-        return
+def skip_startup_once():
+    # A private state file allows migration without repeating a startup scan.
+    try:
+        os.unlink(STARTUP_SKIP)
+        return True
+    except FileNotFoundError:
+        return False
 
-    if dry_run:
-        logger.info(f"[DRY RUN] Would delete {len(missing)} assets.")
-        for _, p in missing: logger.debug(f"Preview: {p}")
-    else:
-        ids_to_delete = [str(aid) for aid, _ in missing]
-        logger.info(f"Proceeding to delete {len(missing)} assets via API...")
-        delete_assets(ids_to_delete)
+
+def main():
+    if sys.argv[1:] == ["--check"]:
+        try:
+            mode, _ = check_target()
+            logger.info("Read-only preflight passed; scope={}", mode)
+            return 0
+        except SafetyError as error:
+            logger.error("Preflight failed: {}", error)
+            return 1
+    if sys.argv[1:]:
+        return 2
+    scheduler = BlockingScheduler()
+    scheduler.add_job(delete_offline_assets, CronTrigger.from_crontab(
+        os.getenv("CRON_EXPRESSION", "0 3 * * *")), max_instances=1, coalesce=True)
+
+    def stop(*_):
+        if scheduler.running:
+            scheduler.shutdown(wait=True)
+        else:
+            raise SystemExit(0)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    if os.getenv("RUN_AT_FIRST_STARTUP", "false").lower() == "true":
+        if skip_startup_once():
+            logger.info("Startup scan skipped once for migration")
+        else:
+            delete_offline_assets()
+    scheduler.start()
+    return 0
+
 
 if __name__ == "__main__":
-    logger.info("=== Immich Offline Remover ===")
-    cron_expr = os.getenv("CRON_EXPRESSION", "0 3 * * *")
-    
-    scheduler = BlockingScheduler()
-    scheduler.add_job(delete_offline_assets, CronTrigger.from_crontab(cron_expr))
-    
-    logger.info(f"Immich Offline Remover started. Cron: {cron_expr}")
-    
-    # Signal handling to stop docker immediately (no 10s timeout)
-    signal.signal(signal.SIGTERM, lambda sn, frame: scheduler.shutdown(wait=False))
-    signal.signal(signal.SIGINT, lambda sn, frame: scheduler.shutdown(wait=False))
-    
-    run_at_first_startup = os.getenv("RUN_AT_FIRST_STARTUP", "false").lower() == "true"
-    if run_at_first_startup:
-        logger.info("Running initial scan at startup...")
-        delete_offline_assets()
-    
-    try:
-        scheduler.start()
-    except (KeyboardInterrupt, SystemExit):
-        logger.info("Service stopping...")
+    sys.exit(main())

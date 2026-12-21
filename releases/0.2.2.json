@@ -1,0 +1,16 @@
+{
+  "version": "0.2.2",
+  "changed": [
+    "immich-offline-remover"
+  ],
+  "images": {
+    "immich-album-relay": "0.2.0",
+    "immich-people-share": "0.2.0",
+    "immich-tagger": "0.2.1",
+    "immich-unarchiver": "0.2.1",
+    "immich-folder-album-creator": "0.2.0",
+    "immich-offline-remover": "0.2.2"
+  },
+  "immich": "4.0.0",
+  "notes": "Reconcile standalone owner and legacy scopes with explicit opt in, storage verification, read-only preflight and migration startup suppression. Existing owner scopes remain unchanged."
+}
