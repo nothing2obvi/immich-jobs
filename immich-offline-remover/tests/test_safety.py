@@ -2,7 +2,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, mock_open, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import main
@@ -64,6 +64,29 @@ class ScopeTests(unittest.TestCase):
         with patch.object(main.psycopg, "connect", side_effect=main.psycopg.OperationalError("failure")):
             with self.assertRaises(main.SafetyError):
                 main.get_assets("owner", OWNER)
+
+    def test_storage_requires_mount_marker_and_contained_paths(self):
+        root = main.UPLOAD_ROOT
+        mount = "42 21 0:1 / " + root + " ro - virtiofs storage ro\n"
+        with patch("builtins.open", mock_open(read_data=mount)), \
+             patch.object(main.os.path, "isfile", return_value=True):
+            self.assertTrue(main.storage_ready([("a", root + "/library/a")]))
+            self.assertFalse(main.storage_ready([("b", "/external/b")]))
+        with patch("builtins.open", mock_open(read_data=mount)), \
+             patch.object(main.os.path, "isfile", return_value=False):
+            self.assertFalse(main.storage_ready())
+        with patch("builtins.open", mock_open(read_data="")), \
+             patch.object(main.os.path, "isfile", return_value=True):
+            self.assertFalse(main.storage_ready())
+
+    def test_startup_skip_is_consumed_once(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            marker = Path(directory) / "skip"
+            marker.touch()
+            with patch.object(main, "STARTUP_SKIP", str(marker)):
+                self.assertTrue(main.skip_startup_once())
+                self.assertFalse(main.skip_startup_once())
 
     def test_no_force_in_trash_request(self):
         with patch.object(main, "api_request") as request:

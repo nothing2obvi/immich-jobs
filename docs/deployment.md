@@ -11,16 +11,23 @@ Check health, logs, authenticated API connectivity and normal scheduled activity
 Use dry runs for destructive jobs. Restore the previous pin and recreate only
 the affected instance if validation fails.
 
-## Initial migration notes
+## Offline remover migration
 
-The original jobs stack has four services. The folder creator and owner scoped
-offline remover instances were found in the primary stack. Their application
-source was imported, but moving their definitions requires a change to that
-stack's Compose file. Preserve each instance's private configuration and the
-external network. A separate legacy unscoped offline remover cannot be mapped
-to the owner scoped implementation without a policy decision.
+The owner scoped instances and folder creators now share the jobs Compose
+project. The legacy unscoped service is retained as an opt-in Compose profile
+and is disabled by default. Its authenticated owner overlapped an existing
+scoped instance. Immich 4 checks asset ownership before trashing, and the
+legacy global ratio and mixed-owner batches can behave differently. Keep
+scoped instances as the active deployment.
 
-The new offline remover requires a marker on the verified upload filesystem.
-See its README. Do not create the marker on an unverified or unmounted volume.
-The legacy database query remains a compatibility risk with Immich 4. No
-production deletion was used to test this migration.
+Verify the storage marker against the actual mounted upload filesystem before
+starting a remover. Use its --check option for read-only preflight. This checks
+the API and mount without querying the database or trashing assets. The
+one-time /state/skip-startup-once file suppresses a duplicate startup scan
+during migration; scheduled runs remain enabled.
+
+The previous published scoped image can be used for rollback with startup
+scans suppressed. It predates the newer preflight and cannot run legacy
+unscoped mode. Verify the previous image and storage before rollback.
+Do not start retained old containers alongside the new instances. Avoid
+Compose's remove-orphans option while rollback containers are retained.
