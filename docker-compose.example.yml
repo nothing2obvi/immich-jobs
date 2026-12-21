@@ -1,7 +1,7 @@
 name: immich-jobs-stack
 services:
   immich-album-relay:
-    image: ghcr.io/nothing2obvi/immich-album-relay:latest
+    image: ghcr.io/nothing2obvi/immich-album-relay:0.2.0
     container_name: immich-album-relay
     restart: unless-stopped
     init: true
@@ -13,7 +13,7 @@ services:
       - ./immich-album-relay/data:/data
     tmpfs: [/tmp]
   immich-people-share:
-    image: ghcr.io/nothing2obvi/immich-people-share:latest
+    image: ghcr.io/nothing2obvi/immich-people-share:0.2.0
     container_name: immich-people-share
     restart: unless-stopped
     stop_grace_period: 40s
@@ -22,7 +22,7 @@ services:
       - ./immich-people-share/config.yml:/app/config.yml:ro
       - ./immich-people-share/data:/app/data
   immich-tagger:
-    image: ghcr.io/nothing2obvi/immich-tagger:latest
+    image: ghcr.io/nothing2obvi/immich-tagger:0.2.0
     container_name: immich-tagger
     restart: unless-stopped
     stop_grace_period: 10m
@@ -33,7 +33,7 @@ services:
       - ./immich-tagger/data:/app/data
     tmpfs: [/tmp]
   immich-unarchiver:
-    image: ghcr.io/nothing2obvi/immich-unarchiver:latest
+    image: ghcr.io/nothing2obvi/immich-unarchiver:0.2.0
     container_name: immich-unarchiver
     restart: unless-stopped
     init: true
@@ -44,3 +44,17 @@ services:
       - ./immich-unarchiver/config:/config:ro
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+  immich-folder-album-creator:
+    image: ghcr.io/nothing2obvi/immich-folder-album-creator:0.2.0
+    container_name: immich-folder-album-creator
+    restart: unless-stopped
+    env_file: ./immich-folder-album-creator/.env
+  # Offline remover is opt-in: review storage and database access first.
+  immich-offline-remover:
+    image: ghcr.io/nothing2obvi/immich-offline-remover:0.2.0
+    container_name: immich-offline-remover
+    profiles: [offline-remover]
+    restart: unless-stopped
+    env_file: ./immich-offline-remover/.env
+    volumes:
+      - ${IMMICH_UPLOAD_LOCATION:?Set upload location}:/usr/src/app/upload:ro

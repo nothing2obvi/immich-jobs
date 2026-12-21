@@ -8,7 +8,7 @@
 
 # immich-jobs
 
-Four independently built Immich automations in one source repository. Each image has its own Dockerfile, dependencies, workflow and deployment configuration.
+Six independently built Immich automations in one source repository. Each image has its own Dockerfile, dependencies, workflow and deployment configuration.
 
 | Application | Purpose | Image |
 | --- | --- | --- |
@@ -16,17 +16,24 @@ Four independently built Immich automations in one source repository. Each image
 | [People share](immich-people-share/README.md) | Shares people clusters | `ghcr.io/nothing2obvi/immich-people-share` |
 | [Tagger](immich-tagger/README.md) | Maintains rule based tags | `ghcr.io/nothing2obvi/immich-tagger` |
 | [Unarchiver](immich-unarchiver/README.md) | Restores tagged archived assets | `ghcr.io/nothing2obvi/immich-unarchiver` |
+| [Folder album creator](immich-folder-album-creator/README.md) | Creates albums from folders | `ghcr.io/nothing2obvi/immich-folder-album-creator` |
+| [Offline remover](immich-offline-remover/README.md) | Trashes missing assets within owner scope | `ghcr.io/nothing2obvi/immich-offline-remover` |
 
-See [docker-compose.example.yml](docker-compose.example.yml) for a four service deployment. The production Compose project is named `immich-jobs-stack`. Copy it to a separate production directory. Supply each service's `.env` and config files there using the sanitized examples under its source folder. Keep credentials and persistent state outside this repository.
+See [docker-compose.example.yml](docker-compose.example.yml) for a example deployment. The production Compose project is named `immich-jobs-stack`. Copy it to a separate production directory. Supply each service's `.env` and config files there using the sanitized examples under its source folder. Keep credentials and persistent state outside this repository.
 
 **Compatibility:** The running server was v3.4.2 on December 13, 2026. All four applications completed startup or scheduled activity against that server during migration; this verifies the observed deployment only. Album relay also documents earlier testing on v3.3.0. Other accepted versions are not a verified test matrix. Read each application's README for permissions, scheduling, state, and modifying operations. Test with dry run before enabling writes.
 
 ## Development and deployment
 
-1. Change only the relevant application and run its tests.
-2. Update its README and compatibility evidence when behavior or configuration changes.
-3. Commit and push to `main`. The path scoped workflow tests, then publishes only that application's `latest` and `sha-<commit>` image tags.
-4. Pull the affected image in production and recreate only that service: `docker compose pull <service>` then `docker compose up -d --no-deps <service>`.
-5. Review the affected container's logs and state. Keep the previous image ID for rollback.
+Source lives in this repository. The production Compose file is
+`/Volumes/Blitz/Stack/Docker/immich/immich-jobs/docker-compose.yml`;
+instance settings and data stay there. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for coordinated releases and targeted deployment. Release manifests in
+`releases/` record the image version for every service. Only changed services
+are rebuilt. Never use a local build for production.
 
-The workflows also support manual dispatch. A manual run publishes the selected application's image. Release tags from the former standalone repositories remain historical; the immutable `sha-<commit>` tag identifies each new monorepo build.
+The folder creator and offline remover were previously managed in the primary
+stack. Their migration requires preserving network access and instance settings.
+The offline remover currently reads the Immich database and can trash assets
+at startup. Review its storage availability and startup behavior before moving
+instances. See [the offline remover notes](immich-offline-remover/README.md).

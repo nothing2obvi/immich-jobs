@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "changed": [
+    "immich-album-relay",
+    "immich-people-share",
+    "immich-tagger",
+    "immich-unarchiver",
+    "immich-folder-album-creator",
+    "immich-offline-remover"
+  ],
+  "images": {
+    "immich-album-relay": "0.2.0",
+    "immich-people-share": "0.2.0",
+    "immich-tagger": "0.2.0",
+    "immich-unarchiver": "0.2.0",
+    "immich-folder-album-creator": "0.2.0",
+    "immich-offline-remover": "0.2.0"
+  },
+  "immich": "3.4.2",
+  "notes": "Consolidate six services and introduce coordinated releases. Preserve existing instance settings. Offline remover retains legacy database dependency; migration requires a safe deployment plan."
+}
