@@ -7,3 +7,7 @@ Imported from Salvoxia/immich-folder-album-creator at
 The running production application files matched this revision by SHA-256.
 See UPSTREAM-README.md for configuration and behavior. Each instance uses
 its own API key, root path, schedule and other environment settings.
+
+The pinned immichpy 11.0.0 dependency lists Immich 4.0.0 as supported in
+[the upstream compatibility matrix](https://github.com/timonrieger/immichpy/blob/main/COMPATIBILITY.csv).
+No production album creation was performed to validate this import.

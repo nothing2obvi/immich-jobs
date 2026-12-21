@@ -22,7 +22,7 @@ services:
       - ./immich-people-share/config.yml:/app/config.yml:ro
       - ./immich-people-share/data:/app/data
   immich-tagger:
-    image: ghcr.io/nothing2obvi/immich-tagger:0.2.0
+    image: ghcr.io/nothing2obvi/immich-tagger:0.2.1
     container_name: immich-tagger
     restart: unless-stopped
     stop_grace_period: 10m
@@ -33,7 +33,7 @@ services:
       - ./immich-tagger/data:/app/data
     tmpfs: [/tmp]
   immich-unarchiver:
-    image: ghcr.io/nothing2obvi/immich-unarchiver:0.2.0
+    image: ghcr.io/nothing2obvi/immich-unarchiver:0.2.1
     container_name: immich-unarchiver
     restart: unless-stopped
     init: true
